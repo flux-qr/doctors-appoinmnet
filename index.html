@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dr. Flux | Appointment Card</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top left, #6a4dfc 0, #04010a 35%, #050816 70%, #020211 100%);
+      color: #f7f7ff;
+    }
+
+    .glow-orb {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.55;
+      z-index: -1;
+    }
+    .glow-orb.purple {
+      background: #7b5cff;
+      top: -80px;
+      left: -60px;
+    }
+    .glow-orb.cyan {
+      background: #00f5ff;
+      bottom: -80px;
+      right: -40px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 1100px;
+      border-radius: 24px;
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(10, 8, 40, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.7),
+        0 0 60px rgba(124, 77, 255, 0.35);
+      backdrop-filter: blur(22px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+    }
+
+    .doctor-header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #20204a, #070720);
+      border: 2px solid rgba(0, 245, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #e5e5ff;
+      text-transform: uppercase;
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.5);
+    }
+
+    .doctor-info h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 255, 0.7);
+      background: radial-gradient(circle at top left, rgba(0, 245, 255, 0.28), transparent 55%);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+    }
+
+    .specialization {
+      margin-top: 4px;
+      font-size: 0.95rem;
+      color: #d1d5ff;
+    }
+
+    .clinic-name {
+      font-size: 0.88rem;
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(7, 10, 30, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.9;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00f5ff;
+      box-shadow: 0 0 10px #00f5ff;
+    }
+
+    .section {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, rgba(123, 92, 255, 0.32), rgba(4, 4, 25, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .section-content {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #e5e7ff;
+    }
+
+    .section-content strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7b5cff, #00f5ff);
+      color: #020618;
+      font-weight: 600;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(7, 10, 30, 0.9);
+      border: 1px solid rgba(148, 163, 255, 0.5);
+      color: #e5e7ff;
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: rgba(249, 250, 251, 0.9);
+      color: #020617;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.6);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow: 0 0 18px rgba(79, 70, 229, 0.55);
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-section {
+      border-radius: 20px;
+      padding: 14px 14px 13px;
+      background: rgba(3, 7, 30, 0.93);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      box-shadow: 0 0 26px rgba(0, 0, 0, 0.75);
+    }
+
+    .right-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .right-section-title {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      opacity: 0.85;
+    }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      border: 1px solid rgba(96, 165, 250, 0.7);
+      color: #dbeafe;
+      background: radial-gradient(circle at top left, rgba(96, 165, 250, 0.4), transparent 60%);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .slots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .slot-btn {
+      border-radius: 999px;
+      padding: 7px 0;
+      border: 1px solid rgba(148, 163, 255, 0.7);
+      background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.25), rgba(15, 23, 42, 0.95));
+      font-size: 0.8rem;
+      color: #e5e7ff;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s;
+    }
+
+    .slot-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(129, 140, 248, 0.7);
+      border-color: #00f5ff;
+    }
+
+    .slot-btn.selected {
+      background: linear-gradient(135deg, #7b5cff, #00f5ff);
+      color: #020617;
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.7);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .fee-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .fee-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .fee-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fee-card {
+      border-radius: 16px;
+      padding: 9px 10px;
+      background: radial-gradient(circle at top, rgba(30, 64, 175, 0.75), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(129, 140, 248, 0.8);
+      font-size: 0.82rem;
+    }
+
+    .fee-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+    }
+
+    .fee-amount {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 3px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .fee-note {
+      font-size: 0.73rem;
+      opacity: 0.85;
+      margin-top: 3px;
+    }
+
+    .subtitle-pill {
+      font-size: 0.73rem;
+      opacity: 0.85;
+    }
+
+    .confirm-text {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    .confirm-text span {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .small-hint {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      border-radius: 999px;
+      background: linear-gradient(to right, transparent, rgba(148, 163, 255, 0.8), transparent);
+      margin: 8px 0;
+      opacity: 0.7;
+    }
+
+    .tagline {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb purple"></div>
+  <div class="glow-orb cyan"></div>
+
+  <main class="card">
+    <!-- LEFT COLUMN : DOCTOR PROFILE -->
+    <section>
+      <div class="doctor-header">
+        <div class="avatar">
+          <!-- Initials yahan change karo -->
+          DF
+        </div>
+        <div class="doctor-info">
+          <!-- Doctor name -->
+          <h1>
+            Dr. Flux Verma
+            <span class="badge">Consulting Doctor</span>
+          </h1>
+          <div class="specialization">
+            MD (Internal Medicine) • Diabetologist
+          </div>
+          <div class="clinic-name">
+            Flux Care Clinic, New Palasia, Indore
+          </div>
+          <div class="chips-row">
+            <div class="chip">
+              <span class="chip-dot"></span>
+              10+ yrs experience
+            </div>
+            <div class="chip">
+              <span class="chip-dot"></span>
+              Hindi • English
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinic timing -->
+      <div class="section">
+        <div class="section-title">Clinic Timings</div>
+        <div class="section-content">
+          <strong>Monday – Saturday</strong><br />
+          Morning: 10:00 AM – 1:30 PM<br />
+          Evening: 5:30 PM – 9:00 PM<br /><br />
+          <strong>Sunday</strong>: By prior appointment only
+        </div>
+      </div>
+
+      <!-- Address & Directions -->
+      <div class="section" style="margin-top: 10px;">
+        <div class="section-title">Location & Contact</div>
+        <div class="section-content">
+          Flux Care Clinic,<br />
+          2nd Floor, Orbit Plaza,<br />
+          Near Central Mall, New Palasia, Indore – 452001
+        </div>
+
+        <div class="btn-row">
+          <!-- 👉 PHONE NUMBER HERE CHANGE KAR SAKTE HO -->
+          <a href="tel:+919999888877" class="btn btn-secondary">
+            <span class="btn-icon">📞</span>
+            Call Clinic
+          </a>
+
+          <!-- 👉 GOOGLE MAPS LINK HERE CHANGE KARO -->
+          <a href="https://maps.google.com/?q=Orbit+Plaza+New+Palasia+Indore"
+             target="_blank"
+             class="btn btn-secondary">
+            <span class="btn-icon">📍</span>
+            Get Directions
+          </a>
+        </div>
+
+        <p class="tagline">
+          Scan QR → Choose slot → Confirm on WhatsApp. No waiting in long queues.
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN : APPOINTMENT + FEES -->
+    <section class="right-column">
+      <!-- Appointment slot selection -->
+      <div class="right-section">
+        <div class="right-section-header">
+          <div>
+            <div class="right-section-title">Book Appointment</div>
+            <div class="subtitle-pill">Select your preferred time slot</div>
+          </div>
+          <div class="pill">Today / Tomorrow</div>
+        </div>
+
+        <div class="section-content" style="margin-bottom: 8px;">
+          <strong>Morning Slots</strong>
+        </div>
+        <div class="slots-grid" style="margin-bottom: 10px;">
+          <button class="slot-btn" data-slot="10:00 AM – Morning">10:00 AM</button>
+          <button class="slot-btn" data-slot="10:30 AM – Morning">10:30 AM</button>
+          <button class="slot-btn" data-slot="11:00 AM – Morning">11:00 AM</button>
+          <button class="slot-btn" data-slot="11:30 AM – Morning">11:30 AM</button>
+          <button class="slot-btn" data-slot="12:00 PM – Noon">12:00 PM</button>
+          <button class="slot-btn" data-slot="1:00 PM – Noon">1:00 PM</button>
+        </div>
+
+        <div class="section-content" style="margin-bottom: 6px;">
+          <strong>Evening Slots</strong>
+        </div>
+        <div class="slots-grid">
+          <button class="slot-btn" data-slot="5:30 PM – Evening">5:30 PM</button>
+          <button class="slot-btn" data-slot="6:00 PM – Evening">6:00 PM</button>
+          <button class="slot-btn" data-slot="6:30 PM – Evening">6:30 PM</button>
+          <button class="slot-btn" data-slot="7:00 PM – Evening">7:00 PM</button>
+          <button class="slot-btn" data-slot="7:30 PM – Evening">7:30 PM</button>
+          <button class="slot-btn" data-slot="8:00 PM – Evening">8:00 PM</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="confirm-text" id="selected-slot-text">
+          Slot selected: <span>Not selected</span>
+        </p>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <!-- 👉 Yahan WhatsApp number change karo -->
+          <button id="confirm-whatsapp" class="btn btn-primary">
+            <span class="btn-icon">💬</span>
+            Confirm on WhatsApp
+          </button>
+        </div>
+
+        <p class="small-hint">
+          You’ll be redirected to WhatsApp with pre-filled appointment details.
+        </p>
+      </div>
+
+      <!-- Fee structure -->
+      <div class="right-section">
+        <div class="right-section-header">
+          <div class="right-section-title">Fee Structure</div>
+          <div class="pill">Updated</div>
+        </div>
+
+        <div class="fee-row">
+          <div class="fee-card">
+            <div class="fee-label">New Consultation</div>
+            <div class="fee-amount">
+              ₹700 <span>/ visit</span>
+            </div>
+            <div class="fee-note">Includes detailed assessment & prescription.</div>
+          </div>
+
+          <div class="fee-card">
+            <div class="fee-label">Follow-up Visit</div>
+            <div class="fee-amount">
+              ₹500 <span>/ visit</span>
+            </div>
+            <div class="fee-note">Within 10 days of last consultation.</div>
+          </div>
+
+          <div class="fee-card">
+            <div class="fee-label">Online Video Consult</div>
+            <div class="fee-amount">
+              ₹600 <span>/ session</span>
+            </div>
+            <div class="fee-note">Prescription shared digitally on WhatsApp.</div>
+          </div>
+        </div>
+
+        <p class="small-hint" style="margin-top: 8px;">
+          Payment options: Cash • UPI • Card (available at clinic reception).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // All slot buttons
+    const slotButtons = document.querySelectorAll(".slot-btn");
+    const selectedSlotText = document.getElementById("selected-slot-text").querySelector("span");
+    const whatsappBtn = document.getElementById("confirm-whatsapp");
+
+    let selectedSlot = "";
+
+    slotButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        // Remove previous selection
+        slotButtons.forEach((b) => b.classList.remove("selected"));
+
+        // Mark new selected
+        btn.classList.add("selected");
+        selectedSlot = btn.dataset.slot || btn.innerText.trim();
+        selectedSlotText.textContent = selectedSlot;
+      });
+    });
+
+    whatsappBtn.addEventListener("click", () => {
+      if (!selectedSlot) {
+        alert("Please choose a time slot first.");
+        return;
+      }
+
+      // 👉 WhastApp number YAHAN change karo (country code ke saath, without +)
+      const whatsappNumber = "919999888877";
+
+      const messageLines = [
+        "Hello Doctor,",
+        "",
+        "I would like to book an appointment.",
+        "",
+        "⏱ Preferred Slot: " + selectedSlot,
+        "👤 Patient Name: ",
+        "📞 Mobile Number: ",
+        "",
+        "Sent via QR Smart Card."
+      ];
+
+      const message = encodeURIComponent(messageLines.join("\n"));
+      const waLink = `https://wa.me/${whatsappNumber}?text=${message}`;
+
+      window.open(waLink, "_blank");
+    });
+  </script>
+</body>
+</html>
